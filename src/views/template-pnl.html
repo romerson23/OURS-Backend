@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Financial Report</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f8f8f8;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 5px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+
+    h3 {
+      margin-top: 0px;
+      margin-bottom: 5px;
+      font-size: 16px;
+      color: #333;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+    }
+
+    th,
+    td {
+      padding: 5px;
+      border-bottom: 1px solid #dddddd;
+    }
+
+    th {
+      background-color: #f2f2f2;
+    }
+
+    /* Ensure consistent column width */
+    .col-description {
+      width: 70%;
+      text-align: left;
+    }
+
+    .col-amount {
+      width: 30%;
+      /* Width for the Amount column */
+      text-align: left;
+    }
+
+    .total {
+      font-weight: bold;
+    }
+
+    .child-item {
+      padding-left: 20px;
+      font-style: italic;
+      color: #555;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>Financial Report - {{date}}</h2>
+    <h3>Weather Info:</h3>
+    <table>
+      <tr>
+        <td style="border-bottom: none;">Average Temperature: {{avgtemp_c}}°C</td>
+      </tr>
+      <tr>
+        <td style="border-bottom: none;">Description: {{description}}</td>
+      </tr>
+    </table>
+
+    <!-- ESB Income Section -->
+    {{#esbIncome}}
+    <h3>{{category.name}}</h3>
+    <table>
+      {{#items}}
+      {{#fullAccess}}
+      <tr>
+        <td class="col-description">{{name}}</td>
+        <td class="col-amount">{{formatted_total_transaction_amount}}</td>
+      </tr>
+      {{#children}}
+      <tr>
+        <td class="col-description child-item">{{name}}</td>
+        <td class="col-amount">{{formatted_total_transaction_amount}}</td>
+      </tr>
+      {{/children}}
+      {{/fullAccess}}
+      {{/items}}
+      <tr>
+        <td class="col-description total">Total {{category.name}}</td>
+        <td class="col-amount total">{{formatted_total_transaction_amount_per_category}}</td>
+      </tr>
+    </table>
+    {{/esbIncome}}
+
+    <!-- Expense Section -->
+    {{#esbExpense}}
+    <h3>{{category.name}}</h3>
+    <table>
+      {{#items}}
+      {{#fullAccess}}
+      <tr>
+        <td class="col-description">{{name}}</td>
+        <td class="col-amount">{{formatted_total_transaction_amount}}</td>
+      </tr>
+      {{#children}}
+      <tr>
+        <td class="col-description child-item">{{name}}</td>
+        <td class="col-amount">{{formatted_total_transaction_amount}}</td>
+      </tr>
+      {{/children}}
+      {{/fullAccess}}
+      {{/items}}
+      <tr>
+        <td class="col-description total">Total {{category.name}}</td>
+        <td class="col-amount total">{{formatted_total_transaction_amount_per_category}}</td>
+      </tr>
+    </table>
+    {{/esbExpense}}
+
+    <!-- Income Section -->
+    {{#income}}
+    <h3>{{category.name}}</h3>
+    <table>
+      {{#items}}
+      {{#fullAccess}}
+      <tr>
+        <td class="col-description">{{name}}</td>
+        <td class="col-amount">{{formatted_total_transaction_amount}}</td>
+      </tr>
+      {{#children}}
+      <tr>
+        <td class="col-description child-item">{{name}}</td>
+        <td class="col-amount">{{formatted_total_transaction_amount}}</td>
+      </tr>
+      {{/children}}
+      {{/fullAccess}}
+      {{/items}}
+      <tr>
+        <td class="col-description total">Total {{category.name}}</td>
+        <td class="col-amount total">{{formatted_total_transaction_amount_per_category}}</td>
+      </tr>
+    </table>
+    {{/income}}
+
+    <!-- Expense Section -->
+    {{#expense}}
+    <h3>{{category.name}}</h3>
+    <table>
+      {{#items}}
+      {{#fullAccess}}
+      <tr>
+        <td class="col-description">{{name}}</td>
+        <td class="col-amount">{{formatted_total_transaction_amount}}</td>
+      </tr>
+      {{#children}}
+      <tr>
+        <td class="col-description child-item">{{name}}</td>
+        <td class="col-amount">{{formatted_total_transaction_amount}}</td>
+      </tr>
+      {{/children}}
+      {{/fullAccess}}
+      {{/items}}
+      <tr>
+        <td class="col-description total">Total {{category.name}}</td>
+        <td class="col-amount total">{{formatted_total_transaction_amount_per_category}}</td>
+      </tr>
+    </table>
+    {{/expense}}
+
+    <table>
+      <tr>
+        <th class="col-description">Total Income</th>
+        <th class="col-amount">{{ formattedTotalIncome }}</th>
+      </tr>
+      <tr>
+        <th class="col-description">Total Expense</th>
+        <th class="col-amount">{{ formattedTotalExpense }}</th>
+      </tr>
+      <tr>
+        <th class="col-description">Operating Profit</th>
+        <th class="col-amount" style="color: {{#isMinus}}red{{/isMinus}}{{^isMinus}}green{{/isMinus}};">{{ formattedProfit }}</th>
+      </tr>
+    </table>
+
+  </div>
+</body>
+
+</html>

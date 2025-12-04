@@ -1,0 +1,75 @@
+name: Node.js TypeScript CD
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [22.x]
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@v0.1.5
+        with:
+          host: ${{ secrets.VPS_HOSTNAME }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_PRIVATE_KEY }}
+          port: 22
+          script: |
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # Load nvm
+
+            cd ~/apps/ours_be
+
+            # Stop node apps
+            if pm2 describe ours-be > /dev/null; then
+              pm2 stop ours-be
+            fi
+
+            # Stop worker
+            if pm2 describe ours-be-worker > /dev/null; then
+              pm2 stop ours-be-worker
+            fi
+            
+            # Checkout all unstaged files
+            git checkout -- .
+
+            echo "🔄 Pulling latest code..."
+            git pull origin master
+
+            echo "📦 Installing dependencies..."
+            nvm use
+            npm install
+
+            echo "🧱 Running database migrations..."
+            npm run migration:run
+
+            echo "🏗️ Building project..."
+            npm run build
+
+            echo "🚀 Restarting PM2 processes..."
+
+            if pm2 describe ours-be > /dev/null; then
+              pm2 restart ours-be
+            else
+              NODE_ENV=production pm2 start dist/main.js --name "ours-be" --interpreter node --interpreter-args="-r module-alias/register --max-old-space-size=4096"
+            fi
+
+            # Start or restart worker
+            if pm2 describe ours-be-worker > /dev/null; then
+              pm2 restart ours-be-worker
+            else
+              NODE_ENV=production pm2 start dist/worker.js --name "ours-be-worker" --interpreter node --interpreter-args="-r module-alias/register --max-old-space-size=4096"
+            fi
+
+            echo "💾 Saving PM2 process list..."
+            pm2 save
